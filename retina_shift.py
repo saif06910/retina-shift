@@ -65,6 +65,7 @@ def logits(model, images):
 
 
 def calibrate(validation_logits, labels):
+    """Fit one temperature on validation scores without moving the class boundary."""
     candidates = torch.logspace(-1, 1, 101)
     scaled = validation_logits[:, None] / candidates
     targets = torch.from_numpy(labels).float()[:, None].expand_as(scaled)
@@ -73,6 +74,7 @@ def calibrate(validation_logits, labels):
 
 
 def statistics(scores, labels, accepted):
+    """Measure errors on accepted images and ranking on the complete set."""
     predicted = scores >= 0.5
     positive, negative = scores[labels == 1], scores[labels == 0]
     pairs = positive[:, None] - negative[None, :]

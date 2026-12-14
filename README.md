@@ -1,22 +1,22 @@
 # Retina Shift
 
-Retina Shift trains a small PyTorch model to flag the higher diabetic-retinopathy grades in a fundus-image benchmark. It measures how controlled blur and underexposure change performance and whether deferring uncertain images reduces prediction error. **Research and portfolio project only. Not a medical device and not for clinical use.**
+What happens when a retinal classifier sees the same eye in a worse photo? This experiment trains a small PyTorch model on RetinaMNIST, then blurs and darkens copies of the held-out images.
 
-## Headline result
+## What changed when the images got worse?
 
-With combined blur and underexposure, the always-score baseline made errors on **34.5%** of test images. The deferral policy made errors on **31.6%** of the images it scored and scored **72%** of the test images. [Run measurements](results/metrics.csv)
+With blur and underexposure together, the model got **138 of 400** predictions wrong when it answered every time. After withholding low-confidence predictions, it got **91 of 288** answers wrong. That is **34.5% vs 31.6%** error at **72%** coverage. The remaining 112 images still need a decision. [Run measurements](results/metrics.csv)
 
-## Problem and why it matters
+## Why measure coverage?
 
-An image classifier can appear reliable on its ordinary test set and struggle after acquisition conditions change. Reporting error alongside coverage shows both sides of deferral: the predictions it avoids and the work it leaves unresolved.
+An error rate can look better simply because the system skips difficult images. Coverage tells you what the lower error rate cost.
 
 ## Data
 
 The official [RetinaMNIST 64 archive](https://zenodo.org/records/10519652) provides the train, validation and test splits. The binary target is the dataset's label for moderate diabetic retinopathy or higher. The experiment applies blur and underexposure to copies of the same validation and held-out test images. See [attribution](ATTRIBUTION.md) and the [model card](MODEL_CARD.md).
 
-## Method
+## How the experiment works
 
-Train a small convolutional network with binary cross-entropy on the clean training split. Fit a temperature on the mixed validation conditions so confidence can be adjusted without changing the class boundary. Fix a confidence cut-off from the same validation set before evaluating test images. Compare the same network when it always scores an image, when only its probability is recalibrated, and when it also defers low-confidence outputs. Brier score is mean squared error of the predicted probability. AUROC summarizes how well scores rank positive above negative images.
+In [`retina_shift.py`](retina_shift.py), start with `run()`. It trains on clean images, calls `transform()` to create the stress conditions and fits a confidence adjustment in `calibrate()` using validation data. It fixes the deferral threshold before opening the test results. `statistics()` counts errors on the images the policy kept and computes ranking and probability metrics from all scores.
 
 ## Results table
 
@@ -29,15 +29,13 @@ Train a small convolutional network with binary cross-entropy on the clean train
 
 The image conditions are paired on the same test images. The deferral column measures a selected subset in each condition. Brier and AUROC use all images. Source: [metrics.csv](results/metrics.csv).
 
-## Figures
+## Errors and unanswered images
 
-![Prediction errors for always-score and deferral policies under each image condition.](figures/selective-error.svg)
-
-Read the paired bars with the coverage column. The combined stress left roughly a quarter of the benchmark images without a prediction.
+![Comparison of error rates, with the number of retained images shown for each condition.](figures/selective-error.svg)
 
 ## Limitations
 
-The perturbations are synthetic and the release does not contain identifiers for checking patient overlap or subgroup performance. This is a single-data-source study with no external-site test. The model still makes substantial errors among retained images under combined stress. Temperature scaling only modestly changed squared probability error in this run. See the [model card](MODEL_CARD.md) for intended use and limitations.
+Blur and darkness were simulated on one dataset. The benchmark has no external site or patient IDs to audit overlap and subgroup performance. The squared probability error (Brier score) barely moved after calibration. **Research and portfolio project only. Not a medical device and not for clinical use.** [Model card](MODEL_CARD.md)
 
 ## How to reproduce
 
