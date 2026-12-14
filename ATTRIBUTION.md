@@ -1,0 +1,5 @@
+# Attribution
+
+- RetinaMNIST 64, from MedMNIST+, CC BY 4.0 according to the [project license statement](https://medmnist.com/). The experiment downloads the [official Zenodo archive](https://zenodo.org/records/10519652) and verifies its published checksum. Yang, Jiancheng, Rui Shi, Donglai Wei, Zequan Liu, Lin Zhao, Bilian Ke, Hanspeter Pfister and Bingbing Ni (2023), [MedMNIST v2 - A large-scale lightweight benchmark for 2D and 3D biomedical image classification](https://doi.org/10.1038/s41597-022-01721-8).
+- RetinaMNIST is derived from DeepDRiD. The upstream dataset license is **unverified** against the primary data record. Liu, Ruhan, Xiangning Wang, Qiang Wu, Ling Dai, Xi Fang, Tao Yan, Jaemin Son and colleagues (2022), [DeepDRiD: Diabetic Retinopathy—Grading and Image Quality Estimation Challenge](https://doi.org/10.1016/j.patter.2022.100512). This repository distributes aggregate measurements and original code.
+- Retina Shift CNN, original MIT-licensed architecture and training code. Trained from random initialization using RetinaMNIST; the weights are generated locally.

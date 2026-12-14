@@ -1,0 +1,11 @@
+{
+  "version": "retinamnist-cnn-v1",
+  "temperature": 1.0471285581588745,
+  "threshold": 0.5753882527351379,
+  "input_size": 64,
+  "seed": 2026,
+  "epochs": 20,
+  "torch": "2.7.1+cpu",
+  "smoke": false,
+  "weights_sha256": "0625f8bf4f699fc6a9c175de21b3196c71153d053aa62476987f977a541f9b45"
+}
